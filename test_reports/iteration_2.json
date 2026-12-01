@@ -1,0 +1,34 @@
+{
+  "summary": "Backend: 16/16 pytest pass. There are 12 seeded spots (6 Nagpur + 6 global), each appearing exactly once; a supervisor restart does not duplicate them; the whitespace-name fix from iteration 1 is in. Frontend (Playwright, 1920 and 390): with geolocation granted at Paris the map flies to Paris and shows the blue dot; with it denied the map stays on Nagpur with the 6 Nagpur pins. 'Times Square' + Enter opens the Times Square NYPD Precinct detail. Eiffel Tower, Shibuya Tokyo and Sydney Opera House all fly there through Nominatim, with the white place marker and a success toast; the query is cleared and the 12 spots are listed again. A gibberish query shows the 'Couldn't find that place' toast. Mobile search finds King's Cross (saved spot) and Eiffel Tower (Nominatim). Regression passes: filters, Verified Only, card click, Confirm Safe (on a TEST spot, since deleted), map click opens the report modal with lat/lng filled, SOS shows tel 112/1091/108. One real UX bug: the sonner toast covers the search bar.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "startup seed_spots", "issue": "Global seeds are checked by name only. If an admin deletes a global seed spot or renames it, it comes back on the next restart. There is no unique index on name, so two workers starting at once could insert duplicates."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Toaster (top-center) over Header search", "issue": "The success/info toast sits right on top of the header search bar and the 'Search Map' button for about 4 seconds. A second search typed right after the first cannot be submitted: Playwright showed the click, even with force=True, landing on the toast li, so the form was not submitted (reproduced with 'Sydney Opera House' after 'Shibuya'). On mobile the toast also covers the header Report and SOS buttons, and blocking SOS is a safety concern. Fix: move the Toaster to bottom-center or top-right, or give it an offset below the header (e.g. offset 72px).", "selector": "[data-testid=header-search-submit], [data-testid=sos-btn]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile drawer header", "issues": ["It says '12 SafeSpots nearby', but the list is worldwide and not filtered or sorted by distance."]},
+      {"screen": "Sidebar list", "issues": ["Spots are sorted by created_at desc, so a Nagpur user (or a denied-geolocation user) sees the Bengaluru, London and NYC spots first. Consider sorting by distance from the map centre or userPos."]},
+      {"screen": "Search", "issues": ["Saved-spot matching uses a substring of the description, so a city name in a description takes over the global search. For example 'Nagpur' goes to Sitabuldi instead of the city, and 'Bengaluru' goes to Cubbon Park. Consider matching only name/tags for the fly-to, or showing the Nominatim result as an option."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_safespot_api.py", "/app/backend/tests/test_global_seed.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Move the sonner Toaster so it no longer covers the header search bar or the SOS/Report buttons (position bottom-center, or offset below the 64px header)",
+    "Optional: fix the 'nearby' label, sort the list by distance, and narrow saved-spot matching for city names"
+  ],
+  "critical_code_review_comments": [
+    "MapPage onSearch: when no saved spot matches, the sidebar shows '0 of 12 spots' while the user types a place name. This is expected but could confuse users; a hint such as 'Press Enter to search the map' would help.",
+    "geocode(): no User-Agent/Referer can be set from the browser, and there is no debounce or rate guard. Nominatim usage policy allows 1 req/s. This is fine for manual Enter/click only.",
+    "test_global_seed.py::test_restart_does_not_duplicate restarts the backend. Run it separately and not in parallel with the other tests, or the other tests get 502s."
+  ],
+  "updated_files": ["/app/backend/tests/test_global_seed.py"],
+  "success_rate": {"backend": "100% (16/16)", "frontend": "95% (all requested flows work; toast overlay blocks repeat search)"},
+  "seed_data_creation": "One TEST_Regress Spot was created and then deleted by id, along with its 1 vote. The database now has 12 spots and 0 votes.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest on tests/test_safespot_api.py plus test_global_seed.py::test_twelve_spots_with_globals, then run test_restart_does_not_duplicate on its own. Space out Nominatim searches. On mobile, close the spot detail before opening the drawer.",
+  "rca of the issue": "Toast overlay: the sonner Toaster is set to top-center with no offset, so it renders at y about 16-64px, which is exactly where the header search form sits. The toast li captures pointer events."
+}
