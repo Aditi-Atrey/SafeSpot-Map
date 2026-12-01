@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="16" time="7.660" timestamp="2026-11-30T18:30:31.713366+00:00" hostname="agent-env-93268f49-8b06-46ce-85ac-2a700370b69c"><testcase classname="tests.test_safespot_api.TestCreate" name="test_create_and_get" time="0.519" /><testcase classname="tests.test_safespot_api.TestSeed" name="test_seeded_spots" time="0.191" /><testcase classname="tests.test_safespot_api.TestSeed" name="test_filters" time="0.453" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over0]" time="0.179" /><testcase classname="tests.test_safespot_api.TestSeed" name="test_get_404" time="0.135" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over1]" time="0.125" /><testcase classname="tests.test_safespot_api.TestConfirm" name="test_confirm_flow" time="0.928" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over2]" time="0.149" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over3]" time="0.123" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over4]" time="0.155" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over5]" time="0.132" /><testcase classname="tests.test_safespot_api.TestCreate" name="test_validation[over6]" time="0.155" /><testcase classname="tests.test_global_seed" name="test_twelve_spots_with_globals" time="0.137" /><testcase classname="tests.test_global_seed" name="test_restart_does_not_duplicate" time="4.893"><failure message="assert 12 == 13&#10; +  where 12 = len(['MG Road Metro Station', 'Cubbon Park Police Station', &quot;St Thomas' Hospital A&amp;E&quot;, &quot;King's Cross St Pancras Station&quot;, 'Times Square NYPD Precinct', 'Grand Central Terminal Info Booth', ...])&#10; +  and   13 = len(['TEST_Confirm', 'MG Road Metro Station', 'Cubbon Park Police Station', &quot;St Thomas' Hospital A&amp;E&quot;, &quot;King's Cross St Pancras Station&quot;, 'Times Square NYPD Precinct', ...])">tests/test_global_seed.py:42: in test_restart_does_not_duplicate
+    assert len(after) == len(before)
+E   assert 12 == 13
+E    +  where 12 = len(['MG Road Metro Station', 'Cubbon Park Police Station', "St Thomas' Hospital A&amp;E", "King's Cross St Pancras Station", 'Times Square NYPD Precinct', 'Grand Central Terminal Info Booth', ...])
+E    +  and   13 = len(['TEST_Confirm', 'MG Road Metro Station', 'Cubbon Park Police Station', "St Thomas' Hospital A&amp;E", "King's Cross St Pancras Station", 'Times Square NYPD Precinct', ...])</failure></testcase><testcase classname="tests.test_safespot_api.TestConfirm" name="test_verify_at_20" time="0.950"><failure message="requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">/root/.venv/lib/python3.11/site-packages/requests/models.py:1116: in json
+    return complexjson.loads(self.text, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+tests/test_safespot_api.py:107: in test_verify_at_20
+    last = requests.post(f"{API}/spots/{s['id']}/confirm", json={"device_id": dev()}).json()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1120: in json
+    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+E   requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_safespot_api.TestConfirm" name="test_confirm_errors" time="0.152"><failure message="AssertionError: assert 502 == 404&#10; +  where 502 = &lt;Response [502]&gt;.status_code&#10; +    where &lt;Response [502]&gt; = &lt;function post at 0xfc41120af060&gt;('https://nagpur-safespot--0m449ruv.preview.emergentagent.com/api/spots/nope/confirm', json={'device_id': 'TEST_dev_101ddfbb0164'})&#10; +      where &lt;function post at 0xfc41120af060&gt; = requests.post">tests/test_safespot_api.py:113: in test_confirm_errors
+    assert requests.post(f"{API}/spots/nope/confirm", json={"device_id": dev()}).status_code == 404
+E   AssertionError: assert 502 == 404
+E    +  where 502 = &lt;Response [502]&gt;.status_code
+E    +    where &lt;Response [502]&gt; = &lt;function post at 0xfc41120af060&gt;('https://nagpur-safespot--0m449ruv.preview.emergentagent.com/api/spots/nope/confirm', json={'device_id': 'TEST_dev_101ddfbb0164'})
+E    +      where &lt;function post at 0xfc41120af060&gt; = requests.post</failure></testcase></testsuite></testsuites>
