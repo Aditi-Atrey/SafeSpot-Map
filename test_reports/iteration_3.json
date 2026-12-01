@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only retest of the 'lat/lng stay the same' bug. Playwright at 1920x1080. The fix works: all 6 requested flows pass. (1) Map click A at container (700,400) gave 21.089625/79.033928. Click B at (1100,700) gave 20.993496/79.171257. Checked against Web Mercator math at zoom 12: the lng delta was 0.137329 (expected 0.1373291) and the lat delta came to 299.99997px (expected 300px). The .ss-picked preview pin center sat exactly on the click pixel (1080,464 and 1480,764). The pin is removed when the modal closes. (2) Report SafeSpot with no click: initial 21.055/79.058 (Nagpur center). After dragging the map it gave 20.990932/79.160957, which matches the expected +0.103 lng from a 300px drag. After a header search for 'London' it gave 51.489935/-0.087891. So it uses map.getCenter(), not a hardcoded value. (3) With geolocation granted at Tokyo, Use My Current Location filled 35.676200/139.650300 and showed the 'Using your current GPS location' toast. The blue .ss-user dot appeared. The name field stayed filled. After closing, the map center was 35.676200/139.650300. (4) With geolocation denied, the toast 'Location access was denied or unavailable' showed and the fields were unchanged. (5) Submitting after a map click returned 201, and the API and Mongo both have lat 21.121655 / lng 78.965263, the same as the clicked coords. (6) Reopening the modal resets name, category and stars.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MapView MapContainer", "issue": "data-testid='map-canvas' is passed to react-leaflet MapContainer but is not rendered in the DOM (count 0). Tests have to use .leaflet-container. Fix: wrap MapContainer in a div with data-testid='map-canvas', or set the attribute in onReady via map.getContainer().setAttribute(...).", "selector": "[data-testid=map-canvas]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Report modal (desktop)", "issues": ["When the modal is opened from the Report SafeSpot button, the preview pin sits at the map center. The modal is also centered, so it always hides the pin behind it. A map click near the center has the same problem. Consider a side or right-aligned panel on desktop, or panning the map so the pin stays visible.", "Editing the lat/lng inputs by hand does not move the preview pin, so the pin and the fields can show different places."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make data-testid='map-canvas' render on the DOM (a wrapper div)",
+    "Optional UX: keep the preview pin visible while the report modal is open, and sync it when the lat/lng inputs are edited by hand"
+  ],
+  "critical_code_review_comments": [
+    "ReportModal: the reset effect [open] and the coords effect [coords, open] run in the same commit. The order is correct (reset, then fill lat/lng) but depends on declaration order. A single effect would be more robust.",
+    "If the user edits lat/lng and then clicks the map behind the modal, nothing happens because the overlay blocks it. This is fine, but the hint text suggests the map is interactive."
+  ],
+  "updated_files": ["/app/test_reports/iteration_3.json"],
+  "success_rate": {"backend": "skipped (frontend only)", "frontend": "100% (6/6 requested flows)"},
+  "seed_data_creation": "Created TEST_Coords Spot (id ac3e722d-517e-4ae2-bf36-42f6bb03a35e). A stray test click on the SpotDetail confirm button also added 1 vote. The spot and that vote were deleted by id. The spots collection is back to 12.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use .leaflet-container, not map-canvas. To get a deterministic start, call page.context.clear_permissions() then reload; the map stays on Nagpur at zoom 12. For the GPS flow, grant permissions and call set_geolocation after the page loads. After submitting, SpotDetail opens at the top-left of the map (about x 400-770, y 85-420 CSS px); avoid clicking there.",
+  "rca of the issue": "The bug is fixed. MapPage now keeps the coordinates in picked state: from the map click latlng, from openReport using map.getCenter(), or from onLocated using GPS. It passes them as coords to ReportModal, and an effect writes them to the fields with toFixed(6)."
+}
