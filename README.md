@@ -10,6 +10,18 @@ Built for the **InnovateHER Hackathon** under the **Safety & Accessibility** tra
 
 Standard navigation apps optimize strictly for the *fastest* route—ignoring real-world safety factors like street lighting, open businesses, security presence, and step-free accessibility. **SafeSpot Map** transforms community awareness into live, actionable spatial data with **zero login required**, allowing women and girls to identify safe havens and report conditions anywhere in the world in seconds.
 
+## 📸 Preview
+
+<img width="185" height="395" alt="Main Map" src="https://github.com/user-attachments/assets/6ee74067-f68d-4f8b-9bb4-0263767877fd" />
+<img width="186" height="394" alt="Filter Drawer" src="https://github.com/user-attachments/assets/e21ad050-65c3-4e14-9666-7a1e861324b8" />
+<img width="186" height="397" alt="Spot Detail Card" src="https://github.com/user-attachments/assets/5ef52ebd-7a66-4436-9f4f-acfa22b0ed75" />
+<img width="182" height="395" alt="Emergency SOS" src="https://github.com/user-attachments/assets/9a3652f8-d2b0-4f84-88d3-53dfbb287fc8" />
+<img width="430" alt="Desktop Map & Sidebar" src="https://github.com/user-attachments/assets/477550d9-0f91-4082-a648-b23286068705" />
+<img width="430" alt="Report SafeSpot Modal" src="https://github.com/user-attachments/assets/13a16981-e59e-47c8-8a70-d59c3f9a869c" />
+
+
+
+
 ## ✨ Key Features
 
 - **Color-Coded Interactive Safety Map:** Dark-mode map powered by Leaflet and CartoDB Dark Matter tiles categorizing locations into:
