@@ -1,0 +1,39 @@
+{
+  "summary": "Backend: 14 pytest cases (seed, filters, create/validation, confirm/409/verify at 20, device votes); 13 passed and 1 failed (a name made only of spaces is accepted). A separate script with 15 parallel confirms showed lost updates. Frontend (desktop 1920 and mobile 390) checked with Playwright: filter pills, Verified Only toggle, search and Enter fly-to, card to detail, Confirm Safe (votes go up, button disabled, still there after reload), map click to report modal with lat/lng filled, form validation toast, full submit adds the card and opens its detail, header Report uses the map centre, Esc closes the modal, SOS tel links 112/1091/108, copy coordinates (error toast when geolocation is denied; success and coordinates shown when it is granted), Near Me, mobile drawer open/close, mobile search, detail card on mobile. All requested flows work.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/spots/{id}/confirm", "issue": "Lost updates under concurrency: the handler reads the doc, works out votes/rating in Python, then writes them with $set. 15 parallel confirms from different devices all returned 200, 15 vote rows were stored, but the spot ended with votes=11. Fix: use an atomic $inc for votes and rating_count, and compute rating in an update pipeline (or $inc a rating_sum field). Set verified in the same pipeline update.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/spots", "issue": "name='  ' (only spaces) passes min_length=2, then gets stripped and saved as an empty name (201). Strip before validating with a field_validator (Pydantic: str_strip_whitespace=True on SpotCreate). The frontend trims first, so only direct API calls hit this."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sidebar filter pills (desktop 380px)", "issues": ["The 'Emergency Shelters' pill is cut off ('Em...') and needs a horizontal scroll that is hard to see with a mouse. Consider wrapping the pills or a scroll fade/arrow."]},
+      {"screen": "Spot card", "issues": ["Grammar: '1 confirmations' should be singular."]},
+      {"screen": "Report modal", "issues": ["Feature tags (24/7 Security, Well-Lit) don't match the seeded tag names (24/7 Guard, Bright LED), so the tag vocabulary is inconsistent and search/filtering by tag is split."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_safespot_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Make the confirm vote update atomic ($inc plus a pipeline update for rating and verified) to fix lost votes under concurrency",
+    "Strip whitespace before validating name length in SpotCreate",
+    "Optional: match FEATURE_TAGS to the seeded tag names; make 'confirmation(s)' plural only when needed; make the overflowing filter pills easier to reach"
+  ],
+  "critical_code_review_comments": [
+    "server.py confirm_spot: read-modify-write race (reproduced). A vote row can be stored while the counter is not incremented.",
+    "server.py confirm_spot: if the spot is deleted between insert and update, find_one_and_update returns None and response_model validation fails with a 500. This is an edge case.",
+    "GET /api/votes/{device_id} has no length validation on device_id (minor).",
+    "@app.on_event is deprecated in FastAPI; prefer lifespan (minor)."
+  ],
+  "updated_files": ["/app/backend/tests/test_safespot_api.py"],
+  "success_rate": {"backend": "93% (13/14 pytest) + concurrency race found", "frontend": "100% of requested flows"},
+  "seed_data_creation": "None kept. All TEST_ spots and their votes were removed by id. The 6 seeded spots have their original vote counts (34/27/12/16/46/8). The votes collection is empty.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=... pytest tests/test_safespot_api.py (it cleans up via pymongo by id). The whitespace-name test fails until the fix lands. To check the race fix, POST 15 confirms in parallel with unique device_ids on a TEST_ spot and assert votes==15, then delete the spot and its votes by id. Playwright confirm tests used a TEST_ spot made through the UI so seeded counts stay the same.",
+  "rca of the issue": "Lost votes: confirm_spot reads doc['votes'] and doc['rating'], then does $set with values computed from that read. Concurrent requests read the same snapshot and overwrite each other. Mitigation: an atomic update pipeline, e.g. [{$set:{votes:{$add:['$votes',1]}, rating_count:{$add:['$rating_count',1]}, rating:{$round:[{$divide:[{$add:[{$multiply:['$rating','$rating_count']},5]},{$add:['$rating_count',1]}]},2]}}},{$set:{verified:{$gte:['$votes',20]}}}]."
+}
