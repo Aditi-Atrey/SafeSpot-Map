@@ -33,7 +33,7 @@ Standard navigation apps optimize strictly for the *fastest* route—ignoring re
   - Automatically centers on the user's GPS location via the browser **Geolocation API** (with a one-tap **"Near Me"** button).
   - Integrated **OpenStreetMap Nominatim API** lets users search any city, landmark, or address worldwide, alongside pre-seeded locations in Nagpur, Bengaluru, London, and New York.
 - **Click-to-Pin Reporting:** Clicking anywhere on the map drops a preview marker and auto-fills exact Latitude/Longitude coordinates into the **Report SafeSpot** modal (with a fallback to current map center or live GPS).
-- **One-Tap Emergency SOS Modal:** Quick-access helpline directory for India(`112` National Emergency, `1091` Women Helpline, `108` Ambulance) plus a one-click **"Copy My Live Coordinates"** tool.
+- **One-Tap Emergency SOS Modal:** Quick-access helpline directory for India (`112` National Emergency, `1091` Women Helpline, `108` Ambulance) plus a one-click **"Copy My Live Coordinates"** tool.
 - **Responsive Glassmorphic UI:** Split-screen desktop layout and collapsible bottom-sheet mobile drawer designed for high readability at night.
 
 ---
