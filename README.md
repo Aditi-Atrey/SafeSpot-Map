@@ -52,10 +52,17 @@ Standard navigation apps optimize strictly for the *fastest* route—ignoring re
 SafeSpot-Map/
 ├── backend/            # FastAPI server (server.py), requirements.txt, and pytest suite
 ├── frontend/           # React + Tailwind CSS + CRACO frontend application
+├── memory/             # Development context and project notes
+├── test_reports/       # Automated test execution reports
 ├── tests/              # End-to-end and integration tests
+├── .gitignore
 ├── LICENSE
-└── README.md
+├── README.md
+├── test_result.md      # Verification and test summary logs
+└── yarn.lock
 ```
+
+
 
 ---
 
