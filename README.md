@@ -75,7 +75,7 @@ SafeSpot-Map/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/SafeSpot-Map.git
+git clone https://github.com/Aditi-Atrey/SafeSpot-Map.git
 cd SafeSpot-Map
 ```
 
